@@ -1,16 +1,37 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Strata Remote — la tua AI locale, dal telefono">
+</p>
+
 # Strata Remote
 
-Android companion app for Strata — chat with your local LLMs over your LAN,
-with streaming, tool calls and a biometric lock.
+**[⬇ Scarica l'APK (v0.3.0)](https://github.com/Mosky87/strata-remote/releases/latest)** · Android 8.0+ · licenza MIT · un client per il progetto principale [Strata](https://github.com/Niko1221/Strata)
+
+Cliente Android per Strata — fa chat con i tuoi LLM locali sulla LAN,
+con streaming, tool calls e blocco biometrico.
 
 *[English: [README.md](README.md)]*
 
-Cliente Android in Kotlin/Compose che riproduce il funzionamento "app" di Strata:
-si collega a un server Strata già in esecuzione (sul PC o su un'altra macchina) e
-fa chat con i modelli serviti, con streaming token per token.
+> **Progetto principale:** [Strata](https://github.com/Niko1221/Strata) fa
+> girare i modelli sul tuo hardware e serve un'API OpenAI-compatible (app
+> desktop, terminal, installer, docs). Strata Remote è solo un client di quella
+> API pubblica — non tocca engine, terminal o serve.
 
-L'app copre l'**esperienza**, non l'engine: l'inferenza resta dove Strata la sa
-fare (GPU desktop), il telefono è solo il terminale mobile.
+## Release attuale — v0.3.0 (24 dicembre 2026)
+
+La prima release ufficiale.
+
+| | |
+| --- | --- |
+| **Download** | [strata-remote-v0.3.0-debug.apk](https://github.com/Mosky87/strata-remote/releases/tag/v0.3.0) (~16 MB) |
+| **Requisiti** | Android 8.0+ (minSdk 26) e un server Strata raggiungibile sulla stessa LAN |
+| **Installazione** | sideload dell'APK (consentire "app da sorgenti sconosciute"); niente store |
+| **Firma** | chiave debug — va benissimo per uso personale, non per il Play Store |
+
+Dentro: chat in streaming con Stop, tool calls, gate biometrico per le sessioni
+con API key, conversazioni persistenti (Room), server recenti, tema
+chiaro/scuro/sistema, foreground service di keep-alive durante lo streaming.
+Costruita con Gradle 9.9.4 / AGP 9.5.3 / Kotlin 2.5.0 / Compose BOM 2026.12.00,
+target Android 17 (API 37.1).
 
 ## Cosa fa
 
@@ -53,14 +74,15 @@ Auth: header `Authorization: Bearer <key>` solo se il server ha una API key.
 
 1. Sul PC: `strata launch --family qwen --model q2_0 --access lan --yes --no-tui`
    (l'annotazione LAN genera una API key; stampala con `strata launch --show-key`).
-2. Il wrapper Gradle è incluso (Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0, Compose
-   BOM 2024.09; minSdk 26). Da questa cartella: `.\gradlew.bat :app:assembleDebug`
-   produce un APK debug installabile; oppure apri la cartella in Android Studio.
-   Serve solo un `local.properties` con `sdk.dir=` (gitignored).
+2. Il wrapper Gradle è incluso (Gradle 9.9.4, AGP 9.5.3 con Kotlin 2.5.0
+   integrato, Compose BOM 2026.12.00, compileSdk/targetSdk 37.1; minSdk 26).
+   Da questa cartella: `.\gradlew.bat :app:assembleDebug` produce un APK debug
+   installabile; oppure apri la cartella in Android Studio. Serve solo un
+   `local.properties` con `sdk.dir=` (gitignored).
 3. Installa sul telefono nella **stessa LAN** del PC e connetti.
 
 Stato: `assembleDebug` e `lintDebug` passano puliti (build verificata su questa
-macchina con JDK 21 e SDK Android locale; lint senza errori né warning).
+macchina con JDK 21 e SDK Android locale; lint senza errori).
 
 Nota: il manifest usa `usesCleartextTraffic="true"` solo perché i server LAN
 parlano HTTP in chiaro. Per la release: `network_security_config.xml` che
