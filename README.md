@@ -47,7 +47,7 @@ Second official release, still pre-Play Store: 1.0.0 will be the store one.
 
 | | |
 | --- | --- |
-| **Download** | [strata-remote-v0.4.0-release.apk](https://github.com/Mosky87/strata-remote/releases/tag/v0.4.0) (~17 MB) |
+| **Download** | [strata-remote-v0.4.0-release.apk](https://github.com/Mosky87/strata-remote/releases/tag/v0.4.0) (~33 MB) |
 | **Requirements** | Android 8.0+ (minSdk 26) and a Strata server reachable on the same LAN |
 | **Install** | sideload the APK (allow "install unknown apps"); no store listing |
 | **Signed with** | the upload key from `keystore.properties`, the same lineage 1.0.0 will use for the Play Store |
