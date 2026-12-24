@@ -41,22 +41,26 @@ does it best (desktop GPUs); the phone is just the mobile terminal.
 > terminal, installers, docs). Strata Remote is only a client of that public
 > API — it never touches the engine, the terminal or serve.
 
-## Current release — v0.3.0 (24 December 2026)
+## Current release — v0.4.0 (24 December 2026)
 
-The first official release.
+Second official release, still pre-Play Store: 1.0.0 will be the store one.
 
 | | |
 | --- | --- |
-| **Download** | [strata-remote-v0.3.0-debug.apk](https://github.com/Mosky87/strata-remote/releases/tag/v0.3.0) (~16 MB) |
+| **Download** | [strata-remote-v0.4.0-release.apk](https://github.com/Mosky87/strata-remote/releases/tag/v0.4.0) (~17 MB) |
 | **Requirements** | Android 8.0+ (minSdk 26) and a Strata server reachable on the same LAN |
 | **Install** | sideload the APK (allow "install unknown apps"); no store listing |
-| **Signed with** | debug key — fine for personal use, not for the Play Store |
+| **Signed with** | the upload key from `keystore.properties`, the same lineage 1.0.0 will use for the Play Store |
 
-What's inside: streaming chat with Stop, tool calls, biometric lock for
-API-key sessions, persistent conversations (Room), recent servers,
-light/dark/system theme, keep-alive foreground service during streaming.
-Built with Gradle 9.9.4 / AGP 9.5.3 / Kotlin 2.5.0 / Compose BOM 2026.12.00,
-targeting Android 17 (API 37.1).
+What's new since v0.3.0: a keyboard-aware composer that shows what you are
+typing in real time, model nicknames, QR quick-connect for the shared serving
+address, attachments (photos, text files, a browsable folder) in chat, opt-in
+release signing plus a privacy policy for store prep, and the definitive brand
+lockups. What was inside before stays: streaming chat with Stop, tool calls,
+biometric lock for API-key sessions, persistent conversations (Room), recent
+servers, light/dark/system theme, keep-alive foreground service during
+streaming. Built with Gradle 9.9.4 / AGP 9.5.3 / Kotlin 2.5.0 / Compose BOM
+2026.12.00, targeting Android 17 (API 37.1).
 
 ## What it does
 
