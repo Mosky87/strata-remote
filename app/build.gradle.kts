@@ -62,9 +62,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // Credentials (API key) at rest, encrypted with an Android Keystore master key.
-    implementation("androidx.security:security-crypto:1.1.0")
-
     // Biometric gate in front of sessions that use an API key.
     implementation("androidx.biometric:biometric:1.2.0-alpha05")
 

@@ -34,9 +34,9 @@ fare (GPU desktop), il telefono è solo il terminale mobile.
    rimanda il risultato, fino a 5 round per turno. L'attività dei tool appare
    in chat come riga piccola (`🔧 add → {"result":5}`).
 
-Le credenziali restano sul telefono, cifrate: EncryptedSharedPreferences con
-master key AES256-GCM nell'Android Keystore (`androidx.security:security-crypto`).
-Le sessioni che usano una API key chiedono biometria (o PIN del dispositivo)
+Le credenziali restano sul telefono, cifrate: ogni valore è siglato AES256-GCM
+con una chiave nell'Android Keystore (usato direttamente, senza wrapper di
+terze parti). Le sessioni che usano una API key chiedono biometria (o PIN del dispositivo)
 prima di aprire la chat: BiometricPrompt, una volta per sessione.
 
 ## Endpoint del server usati (terminal/serve/server.py)

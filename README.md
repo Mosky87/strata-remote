@@ -33,9 +33,9 @@ does it best (desktop GPUs); the phone is just the mobile terminal.
    sends the result back, up to 5 rounds per turn. Tool activity appears in the
    chat as a small line (`🔧 add → {"result":5}`).
 
-Credentials stay on the phone, encrypted: EncryptedSharedPreferences with an
-AES256-GCM master key in the Android Keystore
-(`androidx.security:security-crypto`). Sessions using an API key ask for
+Credentials stay on the phone, encrypted: each value is sealed with AES256-GCM
+under a key in the Android Keystore (used directly, no third-party crypto
+wrapper). Sessions using an API key ask for
 biometrics (or the device PIN) before opening the chat: BiometricPrompt, once
 per session.
 
