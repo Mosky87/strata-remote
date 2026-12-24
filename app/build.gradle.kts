@@ -97,6 +97,14 @@ dependencies {
     // Markdown rendering for assistant answers (bold, italic, lists, code, emoji...).
     implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.46.0")
 
+    // QR scan for fast connects: CameraX preview + ML Kit on-device decoder
+    // (the bundled artifact, no Google Play services required).
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.0")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
     // Conversations in Room: queryable history instead of loose JSON files.
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")

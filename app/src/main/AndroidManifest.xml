@@ -7,6 +7,10 @@
     <!-- API 34+ needs the specific type permission for the dataSync keep-alive service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- QR scan (host-generated connect codes). Optional: phones without a
+         camera can still type the address. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Skeleton note: LAN Strata servers speak plain HTTP (http://192.168.x.x:PORT).
          usesCleartextTraffic is the quick dev escape hatch. For production, ship a

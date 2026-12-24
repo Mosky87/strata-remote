@@ -84,6 +84,12 @@ targeting Android 17 (API 37.1).
    at 100 KB each) or a **linked folder**: with a folder connected the model
    also gets `list_folder`/`read_file` tools and browses it on demand through
    SAF (paths stay inside the tree, no absolute paths, no `..` escapes).
+7. **Quality of life** — the input row rides above the keyboard so you can
+   watch the text while typing; **✎** in the chat title assigns a nickname to
+   the model (shown at the top of the chat, kept per model); the **QR** button
+   on the address field scans a host-generated connection code — accepted
+   shapes: `http://ip:port`, `http://ip:port/?key=APIKEY` (also `apiKey`/
+   `api_key`), or plain `host:port` — and fills the form for you.
 
 Credentials stay on the phone, encrypted: each value is sealed with AES256-GCM
 under a key in the Android Keystore (used directly, no third-party crypto

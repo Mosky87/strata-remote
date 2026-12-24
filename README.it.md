@@ -79,6 +79,13 @@ target Android 17 (API 37.1).
    modello riceve anche i tool `list_folder`/`read_file` e la sfoglia al
    bisogno tramite SAF (i percorsi restano dentro l'albero, niente percorsi
    assoluti né fughe con `..`).
+7. **Piccoli comfort** — la riga di input sale sopra la tastiera così vedi il
+   testo mentre scrivi; **✎** nel titolo della chat assegna un soprannome al
+   modello (visibile in cima alla chat, memorizzato per modello); il tasto
+   **QR** nel campo indirizzo scansiona un codice di connessione generato
+   dall'host — formati accettati: `http://ip:porta`, `http://ip:porta/?key=
+   APIKEY` (anche `apiKey`/`api_key`) o semplicemente `host:porta` — e
+   compila il modulo per te.
 
 Le credenziali restano sul telefono, cifrate: ogni valore è siglato AES256-GCM
 con una chiave nell'Android Keystore (usato direttamente, senza wrapper di

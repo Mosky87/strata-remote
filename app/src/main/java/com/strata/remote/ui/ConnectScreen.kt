@@ -32,7 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.strata.remote.data.ModelInfo
+import com.strata.remote.data.QrPayload
 import com.strata.remote.data.ServerConfig
 import com.strata.remote.data.ServerConfigStore
 import com.strata.remote.data.StrataClient
@@ -63,6 +66,7 @@ fun ConnectScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var recent by remember { mutableStateOf(store.recent()) }
+    var scanning by remember { mutableStateOf(false) }
 
     // Defined before the LaunchedEffect below: local functions are not hoisted.
     fun connect(config: ServerConfig) {
@@ -119,6 +123,10 @@ fun ConnectScreen(
             label = { Text("Indirizzo del server") },
             placeholder = { Text("http://192.168.1.10:8080") },
             singleLine = true,
+            trailingIcon = {
+                // Host-generated QR with ip+port (+ optional key): scan and go.
+                TextButton(onClick = { scanning = true }) { Text("QR") }
+            },
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -162,6 +170,30 @@ fun ConnectScreen(
         }
 
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+        // QR scanner overlay: fills the screen, fills nothing else.
+        if (scanning) {
+            Dialog(
+                onDismissRequest = { scanning = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                QrScannerScreen(
+                    onQr = { raw ->
+                        val parsed = QrPayload.parse(raw)
+                        if (parsed != null) {
+                            url = parsed.baseUrl
+                            // Only overwrite the key field when the QR carries one.
+                            parsed.apiKey?.let { apiKey = it }
+                            error = null
+                        } else {
+                            error = "QR non riconosciuto: atteso un URL tipo http://ip:porta (con ?key=... per l'API key)."
+                        }
+                        scanning = false
+                    },
+                    onClose = { scanning = false },
+                )
+            }
+        }
 
         if (models.isNotEmpty()) {
             Row(

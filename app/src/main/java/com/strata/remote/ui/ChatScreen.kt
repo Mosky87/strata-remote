@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -38,6 +39,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +69,7 @@ import com.mikepenz.markdown.m3.Markdown
 import com.strata.remote.data.Attachment
 import com.strata.remote.data.Attachments
 import com.strata.remote.data.FolderGateway
+import com.strata.remote.data.ModelAliases
 import com.strata.remote.data.UiMessage
 import com.strata.remote.service.KeepAliveService
 import kotlinx.coroutines.Dispatchers
@@ -134,6 +137,11 @@ fun ChatScreen(
         }
     }
 
+    // Model nickname: shown at the top of the chat instead of the raw id.
+    var alias by remember(modelId) { mutableStateOf(ModelAliases.get(context, modelId)) }
+    var aliasDialog by remember { mutableStateOf(false) }
+    var aliasDraft by remember { mutableStateOf("") }
+
     // Keep-alive: while an answer streams, run the foreground service so Android
     // does not freeze the app (and cut the SSE connection) when it goes background.
     LaunchedEffect(viewModel.streaming) {
@@ -153,11 +161,15 @@ fun ChatScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(modelId)
+                        Text(alias ?: modelId)
                         Text(serverLabel, style = MaterialTheme.typography.labelSmall)
                     }
                 },
                 actions = {
+                    TextButton(onClick = {
+                        aliasDraft = alias ?: ""
+                        aliasDialog = true
+                    }) { Text("✎") }
                     ThemeButton()
                     TextButton(onClick = { viewModel.clearChat() }) { Text("Pulisci") }
                     TextButton(onClick = onDisconnect) { Text("Disconnetti") }
@@ -219,8 +231,10 @@ fun ChatScreen(
                 }
             }
 
+            // imePadding: the input row rides above the keyboard (edge-to-edge
+            // windows ignore adjustResize), so the text stays visible while typing.
             Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                modifier = Modifier.fillMaxWidth().imePadding().padding(12.dp),
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -279,6 +293,46 @@ fun ChatScreen(
                 }
             }
         }
+    }
+
+    if (aliasDialog) {
+        AlertDialog(
+            onDismissRequest = { aliasDialog = false },
+            title = { Text("Soprannome del modello") },
+            text = {
+                Column {
+                    Text(
+                        "Un nome breve al posto di \"$modelId\" in cima alla chat.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    OutlinedTextField(
+                        value = aliasDraft,
+                        onValueChange = { aliasDraft = it },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    ModelAliases.set(context, modelId, aliasDraft)
+                    alias = ModelAliases.get(context, modelId)
+                    aliasDialog = false
+                }) { Text("Salva") }
+            },
+            dismissButton = {
+                Row {
+                    if (alias != null) {
+                        TextButton(onClick = {
+                            ModelAliases.set(context, modelId, "")
+                            alias = null
+                            aliasDialog = false
+                        }) { Text("Rimuovi") }
+                    }
+                    TextButton(onClick = { aliasDialog = false }) { Text("Annulla") }
+                }
+            },
+        )
     }
 }
 
