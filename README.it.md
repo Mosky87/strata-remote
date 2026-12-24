@@ -1,0 +1,154 @@
+# Strata Remote
+
+Android companion app for Strata — chat with your local LLMs over your LAN,
+with streaming, tool calls and a biometric lock.
+
+*[English: [README.md](README.md)]*
+
+Cliente Android in Kotlin/Compose che riproduce il funzionamento "app" di Strata:
+si collega a un server Strata già in esecuzione (sul PC o su un'altra macchina) e
+fa chat con i modelli serviti, con streaming token per token.
+
+L'app copre l'**esperienza**, non l'engine: l'inferenza resta dove Strata la sa
+fare (GPU desktop), il telefono è solo il terminale mobile.
+
+## Cosa fa
+
+1. **Schermata di connessione** — inserisci l'indirizzo del server
+   (`http://host:port`, come stampato da `strata launch --access lan`) e
+   l'eventuale API key (`strata launch --show-key`). "Connetti" valida con
+   `GET /v1/models`, mostra i modelli serviti con il loro stato
+   (`loaded`/`unloaded`) e i server usati di recente come chip one-tap.
+2. **Chat** — invii un prompt, la risposta arriva in streaming da
+   `POST /v1/chat/completions` (SSE), con pulsante **Stop** che cancella la
+   richiesta a metà generazione.
+3. **Keep-alive** — mentre arriva una risposta, un foreground service
+   (`dataSync`) tiene vivo il processo: se l'app va in background Android
+   congela i socket e troncherebbe lo stream.
+4. **Conversazioni persistenti** — ogni modello conserva la sua chat in un
+   database Room (`strata.db`: una riga per conversazione, una per messaggio,
+   delete a cascata); riaprendo il modello si riapre la conversazione
+   ("Pulisci" la elimina).
+5. **Tool calls** — il client pubblicizza due tool locali (`get_current_time`,
+   `add`) con ogni richiesta; se il modello li chiama, il telefono li esegue e
+   rimanda il risultato, fino a 5 round per turno. L'attività dei tool appare
+   in chat come riga piccola (`🔧 add → {"result":5}`).
+
+Le credenziali restano sul telefono, cifrate: EncryptedSharedPreferences con
+master key AES256-GCM nell'Android Keystore (`androidx.security:security-crypto`).
+Le sessioni che usano una API key chiedono biometria (o PIN del dispositivo)
+prima di aprire la chat: BiometricPrompt, una volta per sessione.
+
+## Endpoint del server usati (terminal/serve/server.py)
+
+| Endpoint | Uso |
+| --- | --- |
+| `GET /v1/models` | verifica connessione + lista modelli |
+| `GET /v1/health` | probe di disponibilità |
+| `POST /v1/chat/completions` (`stream: true`) | chat SSE, stop su `[DONE]` |
+
+Auth: header `Authorization: Bearer <key>` solo se il server ha una API key.
+
+## Come si avvia
+
+1. Sul PC: `strata launch --family qwen --model q2_0 --access lan --yes --no-tui`
+   (l'annotazione LAN genera una API key; stampala con `strata launch --show-key`).
+2. Il wrapper Gradle è incluso (Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0, Compose
+   BOM 2024.09; minSdk 26). Da questa cartella: `.\gradlew.bat :app:assembleDebug`
+   produce un APK debug installabile; oppure apri la cartella in Android Studio.
+   Serve solo un `local.properties` con `sdk.dir=` (gitignored).
+3. Installa sul telefono nella **stessa LAN** del PC e connetti.
+
+Stato: `assembleDebug` e `lintDebug` passano puliti (build verificata su questa
+macchina con JDK 21 e SDK Android locale; lint senza errori né warning).
+
+Nota: il manifest usa `usesCleartextTraffic="true"` solo perché i server LAN
+parlano HTTP in chiaro. Per la release: `network_security_config.xml` che
+consente il cleartext solo su range privati, oppure tunnel
+`--access tailscale|cloudflare`.
+
+## Struttura
+
+```
+app/src/main/java/com/strata/remote/
+├── MainActivity.kt            # navigazione: connect -> chat, permesso notifiche
+├── data/
+│   ├── Models.kt              # tipi wire dell'API OpenAI-compatible + UiMessage
+│   ├── ServerConfig.kt        # URL + API key + server recenti, persistiti
+│   ├── ConversationStore.kt   # chat salvate in Room per modello
+│   ├── db/
+│   │   └── ConversationDb.kt  # entità, DAO e database Room (strata.db)
+│   ├── StrataClient.kt        # OkHttp: /v1/models, /v1/health, SSE stream
+│   └── Tools.kt               # tool locali eseguiti sul telefono (function calling)
+├── service/
+│   └── KeepAliveService.kt    # foreground service dataSync durante lo streaming
+└── ui/
+    ├── ConnectScreen.kt       # indirizzo, key, chip recenti, selettore modello
+    ├── BiometricGate.kt       # sblocco biometrico/PIN prima delle sessioni con API key
+    ├── ChatViewModel.kt       # stato conversazione, loop tool, cancellazione stream, autosave
+    └── ChatScreen.kt          # bolle, autoscroll, Stop, avvio/stop del servizio
+```
+
+## Prossimi passi (dallo scheletro a un'app vera)
+
+Fatto in questo giro: foreground service di keep-alive, stato modello nel
+selettore, server recenti, credenziali in EncryptedSharedPreferences/Keystore,
+wrapper Gradle, build debug verificata, **tool calls** (executor locale + loop
+nel ViewModel), **gate biometrico** davanti alle sessioni con API key e
+**persistenza Room** (le vecchie chat su file JSON non sono migrate, erano di
+sviluppo; il database è versionato e pronto a migrare). Resta:
+
+1. **Scoperta dei server** — mDNS/NSD **non è fattibile oggi**: Strata non
+   pubblica alcun servizio `_strata._tcp` (verificato: nessuna occorrenza di
+   mDNS/zeroconf/bonjour nel repo). O si aggiunge l'advertise nel server, o
+   restano i chip "server recenti". La lista recenti è il ripiego attuale.
+2. **CI** — attiva: `.github/workflows/android.yml` esegue build debug + lint
+   e pubblica l'APK come artifact a ogni push/PR (ubuntu-latest ha l'SDK Android
+   già installato; AGP lo trova via ANDROID_HOME, niente `local.properties`
+   necessario).
+
+Nota sul cleartext: una network security config non copre gli IP LAN
+(dominii, non range), quindi o si tiene `usesCleartextTraffic` documentato
+come qui, o si spingono gli utenti sui tunnel `--access tailscale|cloudflare`
+(HTTPS end-to-end).
+
+## E dopo? L'inferenza on-device (Opzione B)
+
+Se un giorno si vuole il modello *sul telefono*, la strada realistica non è
+portare l'engine Strata (C++/CUDA/HIP/SYCL/Metal per GPU desktop) ma partire da
+una libreria mobile matura:
+
+| Libreria | Pro | Contro |
+| --- | --- | --- |
+| **llama.cpp (GGML)** via NDK/JNI | GGUF + quantizzazioni, backend Vulkan su Android, community ampia | da mantenere in-house, termica/memoria da gestire tu |
+| **MLC-LLM** | compilation per mobile, buon supporto Vulkan/OpenCL, modelli piccoli pronti | più pesante da integrare, meno flessibile sui formati |
+| **MediaPipe LLM Inference** | Supporto Google, modelli Gemini Nano integrati | modelli piccoli e fissi, poco controllo |
+
+Vincoli da progettare fin da subito: modelli 1–4B quantizzati (Q3/Q4), budget
+~60–70% della RAM libera, foreground service, throttling termico. I modelli da
+30–95B di Strata restano fuori in ogni caso: sono il motivo per cui l'engine gira su
+GPU desktop.
+
+## Note tecniche (bugfind sul campo)
+
+Due scorciatoie di kotlinx si sono mangiate una richiesta intera; se modifichi
+`StrataClient.kt`, tienile presente:
+
+- **`encodeDefaults = true` sul `Json` è obbligatorio.** Di default
+  kotlinx.serialization omette i campi uguali al loro valore predefinito: senza,
+  `ToolSpec.type = "function"` e `ChatRequest.stream = true` non vengono mai
+  scritti, e il server Strata rifiuta la richiesta con
+  `HTTP 400: tools[0] has no name` (estrae il nome del tool solo quando
+  `type == "function"`).
+- **`streamChat` usa `channelFlow`, non `flow`.** Le letture OkHttp bloccanti
+  girano su `Dispatchers.IO`; un `flow {}` builder vieta l'emissione da un altro
+  dispatcher ("Flow invariant is violated": raccolto su Main, emesso su IO).
+  `channelFlow` è il costrutto previsto per questo. La chiamata OkHttp viene
+  annullata quando il job del flow finisce (`invokeOnCompletion`), così il tasto
+  **Stop** chiude davvero la connessione invece di aspettare il timeout.
+
+## Licenza
+
+MIT (vedi [LICENSE](LICENSE)). Questo progetto è un client esterno di Strata:
+usa solo la sua API pubblica OpenAI-compatible e non tocca engine, terminal o
+serve del repo upstream.
