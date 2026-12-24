@@ -1,10 +1,10 @@
 // Root build file. Plugin versions are pinned here and applied in :app.
 plugins {
-    // 8.13.x is the last AGP line before the 9.x breaking changes; needs Gradle 8.13+.
-    id("com.android.application") version "8.13.2" apply false
-    id("org.jetbrains.kotlin.android") version "2.2.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.2.21" apply false
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.21" apply false
-    // KSP version must match the Kotlin version exactly.
-    id("com.google.devtools.ksp") version "2.2.21-2.0.5" apply false
+    // AGP 9.x: built-in Kotlin support (no org.jetbrains.kotlin.android plugin).
+    id("com.android.application") version "9.5.3" apply false
+    // Declaring these aligns the built-in Kotlin Gradle plugin to 2.5.0.
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0" apply false
+    // Since KSP 2.3.0 the version is no longer tied to a Kotlin release.
+    id("com.google.devtools.ksp") version "2.3.16" apply false
 }
