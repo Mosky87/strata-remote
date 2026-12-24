@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Three offset bars: a stack of strata. -->
+    <path android:fillColor="#E8F1EE" android:pathData="M36,38h36v9h-36z" />
+    <path android:fillColor="#BFD8D0" android:pathData="M31,50h46v9h-46z" />
+    <path android:fillColor="#8FB8AC" android:pathData="M38,62h32v9h-32z" />
+</vector>
