@@ -72,6 +72,13 @@ target Android 17 (API 37.1).
    `add`) con ogni richiesta; se il modello li chiama, il telefono li esegue e
    rimanda il risultato, fino a 5 round per turno. L'attività dei tool appare
    in chat come riga piccola (`🔧 add → {"result":5}`).
+6. **Allegati e cartelle** — il tasto **+** allega foto (JPEG ridimensionate
+   inviate come parti `image_url`; serve un modello con vision, altrimenti
+   emerge l'errore del server), file di testo/codice (inline nel prompt, max
+   100 KB ciascuno) o una **cartella collegata**: con la cartella attiva il
+   modello riceve anche i tool `list_folder`/`read_file` e la sfoglia al
+   bisogno tramite SAF (i percorsi restano dentro l'albero, niente percorsi
+   assoluti né fughe con `..`).
 
 Le credenziali restano sul telefono, cifrate: ogni valore è siglato AES256-GCM
 con una chiave nell'Android Keystore (usato direttamente, senza wrapper di

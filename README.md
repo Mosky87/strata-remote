@@ -78,6 +78,12 @@ targeting Android 17 (API 37.1).
    `add`) with every request; if the model calls them, the phone runs them and
    sends the result back, up to 5 rounds per turn. Tool activity appears in the
    chat as a small line (`🔧 add → {"result":5}`).
+6. **Attachments and folders** — the **+** button attaches photos (downscaled
+   JPEG sent as `image_url` parts; needs a vision-capable model, the server's
+   error surfaces otherwise), text/code files (inlined into the prompt, capped
+   at 100 KB each) or a **linked folder**: with a folder connected the model
+   also gets `list_folder`/`read_file` tools and browses it on demand through
+   SAF (paths stay inside the tree, no absolute paths, no `..` escapes).
 
 Credentials stay on the phone, encrypted: each value is sealed with AES256-GCM
 under a key in the Android Keystore (used directly, no third-party crypto

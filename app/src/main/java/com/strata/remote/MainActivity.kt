@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.strata.remote.data.ConversationStore
+import com.strata.remote.data.FolderGateway
 import com.strata.remote.data.ServerConfig
 import com.strata.remote.data.ServerConfigStore
 import com.strata.remote.data.StrataClient
@@ -47,6 +48,8 @@ class MainActivity : FragmentActivity() {
         }
         // Load the saved light/dark preference before the first frame.
         ThemePreference.init(applicationContext)
+        // Restore the linked folder (if any) so the folder tools work right away.
+        FolderGateway.configure(applicationContext)
         setContent {
             StrataRemoteTheme {
                 Surface {

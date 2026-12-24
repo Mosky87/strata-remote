@@ -6,9 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.strata.remote.data.Attachment
 import com.strata.remote.data.ChatMessage
 import com.strata.remote.data.ChatRequest
 import com.strata.remote.data.ConversationStore
+import com.strata.remote.data.FolderGateway
 import com.strata.remote.data.LocalTools
 import com.strata.remote.data.StrataClient
 import com.strata.remote.data.ToolCall
@@ -50,8 +52,10 @@ class ChatViewModel(
             try {
                 store.load(conversationId)?.let { saved ->
                     messages.addAll(saved)
+                    // Restored history is text-only: attachments (photo bytes,
+                    // inlined files) re-display in the bubble but are not resent.
                     saved.filter { it.role == "user" || it.role == "assistant" }
-                        .forEach { history.add(ChatMessage(role = it.role, content = it.text)) }
+                        .forEach { history.add(ChatMessage.text(it.role, it.text)) }
                 }
             } finally {
                 loaded = true
@@ -59,13 +63,39 @@ class ChatViewModel(
         }
     }
 
-    fun send(text: String) {
+    fun send(text: String, attachments: List<Attachment> = emptyList()) {
         val prompt = text.trim()
-        if (prompt.isEmpty() || streaming || !loaded) return
+        if ((prompt.isEmpty() && attachments.isEmpty()) || streaming || !loaded) return
         error = null
-        messages.add(UiMessage("user", prompt))
-        history.add(ChatMessage(role = "user", content = prompt))
+        messages.add(UiMessage("user", prompt, attachments = attachments.ifEmpty { null }))
+        history.add(buildUserMessage(prompt, attachments))
         runTurn()
+    }
+
+    /**
+     * The wire shape of one user turn:
+     * - text files are inlined as fenced blocks in the prompt text (no server
+     *   support needed, the model just reads them as part of the message);
+     * - photos become image_url parts (OpenAI multimodal array): needs a
+     *   vision-capable model on the server, otherwise the server's error
+     *   surfaces in the chat.
+     */
+    private fun buildUserMessage(prompt: String, attachments: List<Attachment>): ChatMessage {
+        val textFiles = attachments.filter { it.kind == "text" }
+        val images = attachments.filter { it.kind == "image" }
+        val inlined = buildString {
+            append(prompt)
+            textFiles.forEach { file ->
+                if (isNotEmpty()) append("\n\n")
+                append("[Attachment: ").append(file.name).append("]\n")
+                append(file.data)
+            }
+        }
+        return if (images.isEmpty()) {
+            ChatMessage.text("user", inlined)
+        } else {
+            ChatMessage.vision("user", inlined, images.map { it.data })
+        }
     }
 
     /**
@@ -88,7 +118,8 @@ class ChatViewModel(
                         ChatRequest(
                             model = modelId,
                             messages = history.toList(),
-                            tools = LocalTools.specs,
+                            // Folder tools appear only while a folder is linked.
+                            tools = LocalTools.specs(),
                         )
                     ).collect { chunk ->
                         val choice = chunk.choices.firstOrNull() ?: return@collect
@@ -107,7 +138,7 @@ class ChatViewModel(
                     if (pending.isEmpty()) {
                         // Plain answer: done.
                         updateLastAssistant(text.toString())
-                        history.add(ChatMessage(role = "assistant", content = text.toString()))
+                        history.add(ChatMessage.text("assistant", text.toString()))
                         break
                     }
 
@@ -121,7 +152,8 @@ class ChatViewModel(
                     history.add(
                         ChatMessage(
                             role = "assistant",
-                            content = text.toString().ifEmpty { null },
+                            content = text.toString().takeIf { it.isNotEmpty() }
+                                ?.let { kotlinx.serialization.json.JsonPrimitive(it) },
                             toolCalls = calls,
                         )
                     )
@@ -135,7 +167,7 @@ class ChatViewModel(
                         }
                         messages.add(UiMessage("tool", "🔧 ${call.function.name} → $result"))
                         history.add(
-                            ChatMessage(role = "tool", content = result, toolCallId = call.id)
+                            ChatMessage.text("tool", result).copy(toolCallId = call.id)
                         )
                     }
                     // Loop: ask the model again, now with the tool results in history.

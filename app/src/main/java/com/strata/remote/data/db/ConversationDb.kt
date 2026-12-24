@@ -13,6 +13,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** One persisted conversation. [id] doubles as the chat key ("chat-<modelId>"). */
 @Entity(tableName = "conversations")
@@ -43,10 +45,12 @@ data class MessageEntity(
     val conversationId: String,
     val role: String,
     val text: String,
+    /** JSON list of Attachment (see data/Models.kt), or null. Added in schema v2. */
+    val attachments: String? = null,
 )
 
 /** Projection for the message query: only what the UI shows. */
-data class MessageRow(val role: String, val text: String)
+data class MessageRow(val role: String, val text: String, val attachments: String?)
 
 @Dao
 interface ConversationDao {
@@ -54,7 +58,7 @@ interface ConversationDao {
     @Query("SELECT * FROM conversations WHERE id = :id")
     suspend fun getConversation(id: String): ConversationEntity?
 
-    @Query("SELECT role, text FROM messages WHERE conversationId = :id ORDER BY id")
+    @Query("SELECT role, text, attachments FROM messages WHERE conversationId = :id ORDER BY id")
     suspend fun getMessages(id: String): List<MessageRow>
 
     /** Newest first: what a future "history" screen would list. */
@@ -84,7 +88,7 @@ interface ConversationDao {
 
 @Database(
     entities = [ConversationEntity::class, MessageEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -92,6 +96,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE messages ADD COLUMN attachments TEXT")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -101,7 +111,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "strata.db",
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }
