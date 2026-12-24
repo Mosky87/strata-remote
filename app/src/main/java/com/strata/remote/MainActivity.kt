@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +25,8 @@ import com.strata.remote.ui.BiometricGate
 import com.strata.remote.ui.ChatScreen
 import com.strata.remote.ui.ChatViewModel
 import com.strata.remote.ui.ConnectScreen
+import com.strata.remote.ui.StrataRemoteTheme
+import com.strata.remote.ui.ThemePreference
 
 // FragmentActivity, not plain ComponentActivity: BiometricPrompt requires it
 // (BiometricGate casts the context to FragmentActivity).
@@ -44,8 +45,10 @@ class MainActivity : FragmentActivity() {
         ) {
             requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+        // Load the saved light/dark preference before the first frame.
+        ThemePreference.init(applicationContext)
         setContent {
-            MaterialTheme {
+            StrataRemoteTheme {
                 Surface {
                     AppRoot()
                 }

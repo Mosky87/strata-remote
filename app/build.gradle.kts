@@ -14,8 +14,8 @@ android {
         applicationId = "com.strata.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildTypes {
@@ -64,6 +64,11 @@ dependencies {
 
     // Biometric gate in front of sessions that use an API key.
     implementation("androidx.biometric:biometric:1.2.0-alpha05")
+
+    // Markdown rendering for assistant answers (bold, italic, lists, code, emoji...).
+    // Pinned to 0.27.0: the last line built against the Kotlin 2.0.x / Compose 1.7
+    // stack this app uses; newer releases need Kotlin 2.1+.
+    implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.27.0")
 
     // Conversations in Room: queryable history instead of loose JSON files.
     implementation("androidx.room:room-runtime:2.6.1")

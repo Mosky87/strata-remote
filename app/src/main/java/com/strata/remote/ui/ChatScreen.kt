@@ -1,16 +1,27 @@
 package com.strata.remote.ui
 
 import android.content.Intent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,9 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.mikepenz.markdown.m3.Markdown
 import com.strata.remote.data.UiMessage
 import com.strata.remote.service.KeepAliveService
 
@@ -74,6 +88,7 @@ fun ChatScreen(
                     }
                 },
                 actions = {
+                    ThemeButton()
                     TextButton(onClick = { viewModel.clearChat() }) { Text("Pulisci") }
                     TextButton(onClick = onDisconnect) { Text("Disconnetti") }
                 },
@@ -88,8 +103,13 @@ fun ChatScreen(
                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(viewModel.messages) { message ->
-                    MessageBubble(message)
+                itemsIndexed(viewModel.messages) { index, message ->
+                    // Only the newest assistant bubble is "live": it gets the
+                    // markdown cursor/typing indicator while the stream runs.
+                    val live = viewModel.streaming &&
+                        index == viewModel.messages.lastIndex &&
+                        message.role == "assistant"
+                    MessageBubble(message, streaming = live)
                 }
             }
 
@@ -131,7 +151,7 @@ fun ChatScreen(
 }
 
 @Composable
-private fun MessageBubble(message: UiMessage) {
+private fun MessageBubble(message: UiMessage, streaming: Boolean) {
     // Tool activity is metadata, not conversation: render it as a small line.
     if (message.role == "tool") {
         Text(
@@ -145,7 +165,9 @@ private fun MessageBubble(message: UiMessage) {
     val isUser = message.role == "user"
     Card(
         modifier = Modifier.fillMaxWidth().then(
-            if (isUser) Modifier.padding(start = 48.dp) else Modifier.padding(end = 48.dp)
+            // Assistant answers get more room: markdown (lists, code blocks,
+            // tables) needs the width; user messages keep the chat bubble look.
+            if (isUser) Modifier.padding(start = 40.dp) else Modifier.padding(end = 12.dp)
         ),
         colors = if (isUser) {
             androidx.compose.material3.CardDefaults.cardColors(
@@ -161,10 +183,63 @@ private fun MessageBubble(message: UiMessage) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // A trailing cursor while the answer is still streaming in.
+            if (isUser) {
+                Text(message.text, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                // Assistant answers render as markdown: headings, bold, italic,
+                // lists, code blocks, links and emoji, styled with the app theme.
+                Markdown(
+                    message.text,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                )
+                if (streaming) {
+                    Spacer(Modifier.height(6.dp))
+                    TypingIndicator(
+                        label = if (message.text.isBlank()) "Strata sta pensando…" else null,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Three dots pulsing one after another, the classic "someone is typing" feel.
+ * Shows a text label when there is nothing on screen yet (first-token wait),
+ * and just the dots once the answer is streaming.
+ */
+@Composable
+private fun TypingIndicator(label: String?) {
+    val transition = rememberInfiniteTransition(label = "typing")
+    val pulse = List(3) { i ->
+        transition.animateFloat(
+            initialValue = 0.2f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 500, delayMillis = i * 160),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "dot-$i",
+        )
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        pulse.forEach { alpha ->
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .alpha(alpha.value)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+        if (label != null) {
             Text(
-                message.text + if (!isUser && message.text.isNotEmpty()) " ▌" else "",
-                style = MaterialTheme.typography.bodyMedium,
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
