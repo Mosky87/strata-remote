@@ -7,3 +7,9 @@ captures/
 .externalNativeBuild/
 .cxx/
 .kotlin/
+
+# Release signing: the upload key and its password stay out of git.
+# See keystore.properties.example for the shape of the local file.
+*.jks
+*.keystore
+keystore.properties

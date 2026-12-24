@@ -114,6 +114,19 @@ Note: the manifest uses `usesCleartextTraffic="true"` only because LAN servers
 speak plain HTTP. For a release: a `network_security_config.xml` allowing
 cleartext on private ranges only, or `--access tailscale|cloudflare` tunnels.
 
+### Signed release builds (Play Store prep)
+
+`:app:assembleRelease` picks up an upload key when a `keystore.properties`
+file exists at the repo root; without it the release build stays unsigned, so
+CI and fresh checkouts are unaffected. To build signed APKs:
+
+1. Copy `keystore.properties.example` to `keystore.properties` and fill it in.
+2. Point `storeFile` at your upload keystore (PKCS12, alias `upload` is the
+   Play convention). The keystore and the properties file are gitignored —
+   back them up, the Play Console cannot recover them.
+
+Privacy policy for store listings: [PRIVACY.md](PRIVACY.md).
+
 ## Structure
 
 ```

@@ -107,6 +107,19 @@ parlano HTTP in chiaro. Per la release: `network_security_config.xml` che
 consente il cleartext solo su range privati, oppure tunnel
 `--access tailscale|cloudflare`.
 
+### Build firmate (preparazione Play Store)
+
+`:app:assembleRelease` usa la chiave di upload quando esiste un file
+`keystore.properties` alla radice del repo; senza quello la release resta non
+firmata, quindi CI e checkout nuovi non ne soffrono. Per APK firmati:
+
+1. Copia `keystore.properties.example` in `keystore.properties` e compilalo.
+2. Fait `storeFile` puntare alla tua chiave di upload (PKCS12, alias `upload`
+   è la convenzione Play). Keystore e file delle credenziali sono in
+   `.gitignore`: falli un backup, la Play Console non può recuperarli.
+
+Privacy policy per gli store: [PRIVACY.md](PRIVACY.md).
+
 ## Struttura
 
 ```

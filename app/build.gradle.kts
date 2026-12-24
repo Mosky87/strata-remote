@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // No kotlin-android plugin: AGP 9 compiles Kotlin itself (built-in Kotlin).
@@ -5,6 +8,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
 }
+
+// Release signing (Play Store upload key). Credentials live in keystore.properties
+// at the repo root, which is gitignored; keystore.properties.example shows the shape.
+// Without that file the release build stays unsigned, so CI and fresh checkouts
+// keep working exactly as before.
+val keystoreProperties = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+val hasKeystore = keystoreProperties.isNotEmpty()
 
 android {
     namespace = "com.strata.remote"
@@ -20,10 +33,24 @@ android {
         versionName = "0.3.0"
     }
 
+    signingConfigs {
+        if (hasKeystore) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (hasKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
