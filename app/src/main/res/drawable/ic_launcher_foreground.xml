@@ -4,8 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Three offset bars: a stack of strata. -->
-    <path android:fillColor="#E8F1EE" android:pathData="M36,38h36v9h-36z" />
-    <path android:fillColor="#BFD8D0" android:pathData="M31,50h46v9h-46z" />
-    <path android:fillColor="#8FB8AC" android:pathData="M38,62h32v9h-32z" />
+    <!-- The definitive Strata Remote mark: three equal strata bars, green core. -->
+    <path android:strokeColor="#EEF1F3" android:strokeWidth="9"
+        android:strokeLineCap="round" android:pathData="M34,40h40" />
+    <path android:strokeColor="#34D399" android:strokeWidth="9"
+        android:strokeLineCap="round" android:pathData="M34,54h40" />
+    <path android:strokeColor="#EEF1F3" android:strokeWidth="9"
+        android:strokeLineCap="round" android:pathData="M34,68h40" />
 </vector>

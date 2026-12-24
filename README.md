@@ -1,10 +1,30 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Strata Remote — chat with your local AI, from your phone">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/strata-remote-lockup-dark.svg">
+    <img src="assets/brand/strata-remote-lockup-light.svg" alt="Strata Remote" width="420">
+  </picture>
 </p>
 
-# Strata Remote
+<h3 align="center">Chat with your local AI, from your phone.</h3>
+<p align="center">Companion app for <a href="https://github.com/Niko1221/Strata">Strata</a> — streaming chat, tool calls and a biometric lock.</p>
 
-**[⬇ Download the APK (v0.3.0)](https://github.com/Mosky87/strata-remote/releases/latest)** · Android 8.0+ · MIT license · a client for the main [Strata project](https://github.com/Niko1221/Strata)
+<p align="center">
+  <a href="https://github.com/Mosky87/strata-remote/releases/latest"><b>Download</b></a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#structure">Structure</a> ·
+  <a href="#license">License</a> ·
+  <a href="https://github.com/Niko1221/Strata">Main project: Strata</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Mosky87/strata-remote/releases/latest"><img src="https://img.shields.io/github/v/release/Mosky87/strata-remote?label=download&color=34d399" alt="Download Strata Remote"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Mosky87/strata-remote?color=34d399" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-34d399?logo=android&logoColor=white" alt="Android 8.0+">
+  <a href="https://github.com/Niko1221/Strata"><img src="https://img.shields.io/badge/Strata-main_project-0ab887" alt="Main project: Strata"></a>
+</p>
+
+<p align="center"><sub><b>English</b> · <a href="README.it.md">Italiano</a></sub></p>
 
 Android companion app for Strata — chat with your local LLMs over your LAN,
 with streaming, tool calls and a biometric lock.
@@ -20,8 +40,6 @@ does it best (desktop GPUs); the phone is just the mobile terminal.
 > on your own hardware and serves an OpenAI-compatible API (desktop app,
 > terminal, installers, docs). Strata Remote is only a client of that public
 > API — it never touches the engine, the terminal or serve.
-
-*[Italiano: [README.it.md](README.it.md)]*
 
 ## Current release — v0.3.0 (24 December 2026)
 

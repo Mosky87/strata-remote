@@ -1,15 +1,33 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Strata Remote — la tua AI locale, dal telefono">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/strata-remote-lockup-dark.svg">
+    <img src="assets/brand/strata-remote-lockup-light.svg" alt="Strata Remote" width="420">
+  </picture>
 </p>
 
-# Strata Remote
+<h3 align="center">La tua AI locale, dal telefono.</h3>
+<p align="center">App companion per <a href="https://github.com/Niko1221/Strata">Strata</a> — chat in streaming, tool calls e blocco biometrico.</p>
 
-**[⬇ Scarica l'APK (v0.3.0)](https://github.com/Mosky87/strata-remote/releases/latest)** · Android 8.0+ · licenza MIT · un client per il progetto principale [Strata](https://github.com/Niko1221/Strata)
+<p align="center">
+  <a href="https://github.com/Mosky87/strata-remote/releases/latest"><b>Download</b></a> ·
+  <a href="#cosa-fa">Cosa fa</a> ·
+  <a href="#come-si-avvia">Come si avvia</a> ·
+  <a href="#struttura">Struttura</a> ·
+  <a href="#licenza">Licenza</a> ·
+  <a href="https://github.com/Niko1221/Strata">Progetto principale: Strata</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Mosky87/strata-remote/releases/latest"><img src="https://img.shields.io/github/v/release/Mosky87/strata-remote?label=download&color=34d399" alt="Scarica Strata Remote"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Mosky87/strata-remote?color=34d399" alt="Licenza MIT"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-34d399?logo=android&logoColor=white" alt="Android 8.0+">
+  <a href="https://github.com/Niko1221/Strata"><img src="https://img.shields.io/badge/Strata-main_project-0ab887" alt="Progetto principale: Strata"></a>
+</p>
+
+<p align="center"><sub><b>Italiano</b> · <a href="README.md">English</a></sub></p>
 
 Cliente Android per Strata — fa chat con i tuoi LLM locali sulla LAN,
 con streaming, tool calls e blocco biometrico.
-
-*[English: [README.md](README.md)]*
 
 > **Progetto principale:** [Strata](https://github.com/Niko1221/Strata) fa
 > girare i modelli sul tuo hardware e serve un'API OpenAI-compatible (app
