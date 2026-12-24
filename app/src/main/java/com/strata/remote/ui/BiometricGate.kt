@@ -12,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -28,7 +28,8 @@ fun BiometricGate(
     onUnlocked: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val activity = LocalContext.current as? FragmentActivity
+    // LocalActivity, not LocalContext-as-Activity (lint: ContextCastToActivity).
+    val activity = LocalActivity.current as? FragmentActivity
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),

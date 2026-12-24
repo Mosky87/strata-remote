@@ -8,14 +8,14 @@ plugins {
 
 android {
     namespace = "com.strata.remote"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.strata.remote"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     buildTypes {
@@ -37,19 +37,22 @@ android {
     }
 
     lint {
-        // Versions are pinned deliberately to the AGP 8.7.3 / compileSdk 35 line;
-        // newer androidx releases chase compileSdk 36. Revisit when AGP is bumped.
+        // Newer library versions keep appearing; the pins below are the deliberate
+        // baseline, so don't warn about merely-newer releases.
         disable += "GradleDependency"
-        disable += "OldTargetApi"
+        // False positive on local.properties (machine-local SDK path, already escaped).
+        disable += "PropertyEscape"
     }
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    // Compose BOM 2025.09 (Compose 1.9.x): the last line that works with AGP 8.x
+    // and compileSdk 36; newer BOMs need AGP 9.1+ / SDK 37.
+    val composeBom = platform("androidx.compose:compose-bom:2025.09.00")
     implementation(composeBom)
-    implementation("androidx.activity:activity-compose:1.9.2")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     // FragmentActivity: MainActivity's base class, and what BiometricPrompt needs.
@@ -59,19 +62,19 @@ dependencies {
 
     // Networking + JSON (the OpenAI-compatible API of the Strata server)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     // Biometric gate in front of sessions that use an API key.
     implementation("androidx.biometric:biometric:1.2.0-alpha05")
 
     // Markdown rendering for assistant answers (bold, italic, lists, code, emoji...).
-    // Pinned to 0.27.0: the last line built against the Kotlin 2.0.x / Compose 1.7
-    // stack this app uses; newer releases need Kotlin 2.1+.
-    implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.27.0")
+    // 0.38.0 is the newest release built against Kotlin 2.2.x / Compose 1.9
+    // (newer releases need AGP 9.1+ and compileSdk 37).
+    implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.38.0")
 
     // Conversations in Room: queryable history instead of loose JSON files.
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
 }
